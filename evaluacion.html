@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación de Conocimientos - Manual de Enfermería</title>
+    <style>
+        /* Mismos estilos para consistencia visual */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; margin: 0; background-color: #f0f4f8; color: #333; }
+        header { background-color: #00796B; color: #ffffff; padding: 25px; text-align: center; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        main { background-color: #ffffff; padding: 20px 30px; margin: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        h1 { margin: 0; font-size: 2.2em; }
+        h2 { color: #004D40; border-bottom: 2px solid #B2DFDB; padding-bottom: 10px; }
+        footer { text-align: center; margin-top: 30px; padding-bottom: 20px; font-size: 0.9em; color: #555; }
+        
+        /* Estilos para el formulario de inicio */
+        .start-form { max-width: 500px; margin: 20px auto; text-align: center; }
+        .form-group { margin-bottom: 20px; text-align: left; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: bold; color: #004D40; }
+        .form-group input { width: 100%; box-sizing: border-box; padding: 12px; border: 1px solid #B2DFDB; border-radius: 5px; font-size: 1em; }
+        .start-button { display: block; width: 100%; padding: 15px; background-color: #00796B; color: #ffffff; font-size: 1.2em; font-weight: bold; border: none; border-radius: 5px; cursor: pointer; transition: background-color 0.3s; }
+        .start-button:hover { background-color: #004D40; }
+
+        /* Estilos para el contenedor del examen */
+        #quiz-container { max-width: 800px; margin: 20px auto; }
+        #question-counter { font-size: 1em; color: #555; text-align: right; }
+        #question-text { font-size: 1.4em; font-weight: bold; margin-bottom: 20px; color: #004D40; min-height: 60px; }
+        #answer-options { list-style-type: none; padding: 0; }
+        #answer-options li button {
+            display: block;
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 10px;
+            background-color: #e0f2f1;
+            border: 1px solid #B2DFDB;
+            border-radius: 5px;
+            font-size: 1.1em;
+            text-align: left;
+            cursor: pointer;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        #answer-options li button:hover:not([disabled]) { background-color: #B2DFDB; border-color: #00796B; }
+        #answer-options li button.correct { background-color: #4CAF50; color: white; border-color: #388E3C; }
+        #answer-options li button.incorrect { background-color: #F44336; color: white; border-color: #D32F2F; }
+        #answer-options li button:disabled { cursor: not-allowed; }
+        #feedback { font-size: 1.2em; font-weight: bold; min-height: 30px; }
+        #next-button {
+            display: block;
+            margin-top: 20px;
+            padding: 12px 30px;
+            background-color: #FFC107;
+            color: #333;
+            font-size: 1.1em;
+            font-weight: bold;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        #next-button:hover { background-color: #FFA000; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Evaluación de Conocimientos</h1>
+        <h2>Manual de Procedimientos de Enfermería</h2>
+    </header>
+
+    <main>
+        <div id="start-container" class="start-form">
+            <p>Por favor, ingrese sus datos para comenzar la evaluación. La nota de aprobación es de 80 puntos.</p>
+            <div class="form-group">
+                <label for="nombre">Nombre y Apellidos:</label>
+                <input type="text" id="nombre" name="nombre" placeholder="Escriba su nombre completo aquí" required>
+            </div>
+            <div class="form-group">
+                <label for="fecha">Fecha:</label>
+                <input type="date" id="fecha" name="fecha" required>
+            </div>
+            <button id="start-button" class="start-button">Comenzar Evaluación</button>
+        </div>
+
+        <div id="quiz-container" style="display: none;">
+            <p id="question-counter"></p>
+            <p id="question-text"></p>
+            <ul id="answer-options">
+                </ul>
+            <p id="feedback"></p>
+            <button id="next-button" style="display: none;">Siguiente Pregunta</button>
+        </div>
+
+        <div id="results-container" style="display: none; text-align: center;">
+            <h2>Resultados de la Evaluación</h2>
+            <p id="score-text" style="font-size: 1.5em;"></p>
+            <p id="result-message"></p>
+            <button id="certificate-button" style="display: none;" class="start-button">Ver Constancia</button>
+        </div>
+    </main>
+
+    <footer>
+        <p>Hospital de San Benito | 4ra. Edición - Octubre, 2024</p>
+    </footer>
+
+    <script>
+        const bancoDePreguntas = [
+            { pregunta: "La nota de enfermería para el turno de noche (19:00 a 7:00 hrs) se debe escribir con lapicero color verde.", opciones: ["Verdadero", "Falso"], respuestaCorrecta: "Falso", tipo: "fv" },
+            { pregunta: "¿Cuál es la constante (C) que se utiliza para el cálculo de goteo de un set de infusión de 20 gotas/ml?", opciones: ["1", "3", "4", "6"], respuestaCorrecta: "3", tipo: "multiple" },
+            { pregunta: "En la posición de Trendelenburg, la cabeza del paciente queda en un plano superior al de los pies.", opciones: ["Verdadero", "Falso"], respuestaCorrecta: "Falso", tipo: "fv" },
+            { pregunta: "¿Cuál de los siguientes NO es uno de los 3 principios fundamentales de enfermería?", opciones: ["Mantener la individualidad del paciente.", "Proteger al paciente de causas externas de enfermedad.", "Administrar medicamentos siempre a la misma hora.", "Mantener las funciones fisiológicas del organismo."], respuestaCorrecta: "Administrar medicamentos siempre a la misma hora.", tipo: "multiple" },
+            { pregunta: "El término médico 'Disuria' se refiere a la eliminación de orina con sangre.", opciones: ["Verdadero", "Falso"], respuestaCorrecta: "Falso", tipo: "fv" },
+            { pregunta: "Durante un paro cardiorrespiratorio en un paciente pediátrico con 2 reanimadores, la relación correcta de compresión/ventilación es:", opciones: ["30:2", "15:1", "15:2", "30:1"], respuestaCorrecta: "15:2", tipo: "multiple" },
+            { pregunta: "El nivel de succión recomendado para un adulto con un aparato de pared es de 150 mmHg.", opciones: ["Verdadero", "Falso"], respuestaCorrecta: "Verdadero", tipo: "fv" },
+            { pregunta: "Para realizar un EKG, el electrodo V1 se coloca en:", opciones: ["4º espacio intercostal, borde izquierdo del esternón.", "5º espacio intercostal, línea media clavicular.", "4º espacio intercostal, borde derecho del esternón.", "Punto medio entre V2 y V4."], respuestaCorrecta: "4º espacio intercostal, borde derecho del esternón.", tipo: "multiple" },
+            { pregunta: "Una cánula de traqueotomía fenestrada permite la fonación cuando el paciente no está conectado al ventilador.", opciones: ["Verdadero", "Falso"], respuestaCorrecta: "Verdadero", tipo: "fv" },
+            { pregunta: "La sigla 'IAM' se refiere a:", opciones: ["Infección Aguda de Miocardio.", "Insuficiencia Arterial Moderada.", "Infarto Agudo de Miocardio.", "Intervención Aórtica Mayor."], respuestaCorrecta: "Infarto Agudo de Miocardio.", tipo: "multiple" },
+            { pregunta: "La principal función de la sangre es transportar dióxido de carbono desde los pulmones al resto del cuerpo.", opciones: ["Verdadero", "Falso"], respuestaCorrecta: "Falso", tipo: "fv" },
+            { pregunta: "¿Qué componente sanguíneo se indica para pacientes con problemas de coagulación y déficit de múltiples factores?", opciones: ["Paquete Globular", "Sangre Completa", "Plasma Fresco Congelado (PFC)", "Crioprecipitados"], respuestaCorrecta: "Plasma Fresco Congelado (PFC)", tipo: "multiple" },
+            { pregunta: "Al recibir un hemocomponente, la primera acción es iniciar la transfusión inmediatamente para no perder tiempo.", opciones: ["Verdadero", "Falso"], respuestaCorrecta: "Falso", tipo: "fv" },
+            { pregunta: "El equipo de infusión (venoset) para microgoteo tiene:", opciones: ["10 gotas/ml", "20 gotas/ml", "60 gotas/ml", "100 gotas/ml"], respuestaCorrecta: "60 gotas/ml", tipo: "multiple" },
+            { pregunta: "La sigla EPOC significa 'Enfermedad Pulmonar Orientada Críticamente'.", opciones: ["Verdadero", "Falso"], respuestaCorrecta: "Falso", tipo: "fv" },
+            { pregunta: "¿En qué posición se debe colocar a un paciente para administrar un enema?", opciones: ["Fowler", "Trendelenburg", "Sims (o semi-prono)", "Decúbito Supino"], respuestaCorrecta: "Sims (o semi-prono)", tipo: "multiple" },
+            { pregunta: "Es una práctica correcta administrar un medicamento que fue preparado por otro colega para agilizar el trabajo.", opciones: ["Verdadero", "Falso"], respuestaCorrecta: "Falso", tipo: "fv" },
+            { pregunta: "¿Qué significa la alarma 'OCCL' en una bomba de infusión?", opciones: ["Batería baja", "Aire en la línea", "La infusión ha terminado", "Flujo de líquido obstruido"], respuestaCorrecta: "Flujo de líquido obstruido", tipo: "multiple" },
+            { pregunta: "Para limpiar una cánula interna de traqueotomía (endocánula) se debe usar únicamente agua.", opciones: ["Verdadero", "Falso"], respuestaCorrecta: "Falso", tipo: "fv" },
+            { pregunta: "La frecuencia respiratoria normal de un adulto sano es de:", opciones: ["8 a 12 respiraciones por minuto", "14 a 20 respiraciones por minuto", "22 a 30 respiraciones por minuto", "10 a 15 respiraciones por minuto"], respuestaCorrecta: "14 a 20 respiraciones por minuto", tipo: "multiple" },
+            { pregunta: "La hoja de control de medicamentos en el expediente clínico es llenada exclusivamente por el personal médico.", opciones: ["Verdadero", "Falso"], respuestaCorrecta: "Falso", tipo: "fv" },
+            { pregunta: "¿Qué se debe hacer INMEDIATAMENTE si un paciente presenta una reacción durante una transfusión?", opciones: ["Bajar el goteo", "Administrar un antihistamínico", "Suspender la transfusión", "Avisar al familiar"], respuestaCorrecta: "Suspender la transfusión", tipo: "multiple" },
+            { pregunta: "La posición de Fowler elevada (60-90°) está indicada para pacientes con problemas respiratorios.", opciones: ["Verdadero", "Falso"], respuestaCorrecta: "Verdadero", tipo: "fv" },
+            { pregunta: "El término 'Bradicardia' se refiere a:", opciones: ["Frecuencia respiratoria lenta", "Frecuencia cardíaca rápida", "Frecuencia cardíaca lenta (< 60 lpm en adultos)", "Presión arterial baja"], respuestaCorrecta: "Frecuencia cardíaca lenta (< 60 lpm en adultos)", tipo: "multiple" },
+            { pregunta: "Al realizar una curación, se debe limpiar siempre desde la parte exterior de la herida hacia el centro.", opciones: ["Verdadero", "Falso"], respuestaCorrecta: "Falso", tipo: "fv" },
+            { pregunta: "¿Cuál de estos es un riesgo psicosocial para el trabajador de la salud?", opciones: ["Exposición a radiación", "Pisos resbalosos", "Síndrome de 'burnout' (desgaste profesional)", "Contacto con agentes químicos"], respuestaCorrecta: "Síndrome de 'burnout' (desgaste profesional)", tipo: "multiple" },
+            { pregunta: "Para el retiro de una sonda Foley, el primer paso es desinflar el balón.", opciones: ["Verdadero", "Falso"], respuestaCorrecta: "Verdadero", tipo: "fv" },
+            { pregunta: "La sigla 'ITU' se refiere a:", opciones: ["Intervención Traqueal Urgente", "Infección del Tracto Urinario", "Insuficiencia Tubular Única", "Infusión Terapéutica Unificada"], respuestaCorrecta: "Infección del Tracto Urinario", tipo: "multiple" },
+            { pregunta: "El principio de bioseguridad de 'Universalidad' significa que solo debemos tener precauciones con pacientes diagnosticados con enfermedades infecciosas.", opciones: ["Verdadero", "Falso"], respuestaCorrecta: "Falso", tipo: "fv" },
+            { pregunta: "¿Cuál es el objetivo de la fisioterapia respiratoria?", opciones: ["Administrar oxígeno", "Ayudar a movilizar y eliminar secreciones", "Medir la capacidad pulmonar", "Realizar intubaciones"], respuestaCorrecta: "Ayudar a movilizar y eliminar secreciones", tipo: "multiple" },
+            { pregunta: "No es necesario lavarse las manos si se van a usar guantes estériles.", opciones: ["Verdadero", "Falso"], respuestaCorrecta: "Falso", tipo: "fv" },
+            { pregunta: "Para calcular la dosis de un medicamento, la 'regla de tres' requiere saber todo lo siguiente, EXCEPTO:", opciones: ["La dosis indicada por el médico", "La concentración total del medicamento", "La dilución total en ml del medicamento", "El peso del paciente (en todos los casos)"], respuestaCorrecta: "El peso del paciente (en todos los casos)", tipo: "multiple" },
+            { pregunta: "La frecuencia cardíaca normal de un neonato es más baja que la de un adulto.", opciones: ["Verdadero", "Falso"], respuestaCorrecta: "Falso", tipo: "fv" },
+            { pregunta: "El término 'Oliguria' se refiere a:", opciones: ["Ausencia total de orina", "Dolor al orinar", "Orinar frecuentemente por la noche", "Disminución de la producción de orina"], respuestaCorrecta: "Disminución de la producción de orina", tipo: "multiple" },
+            { pregunta: "Es obligatorio enumerar cada hoja del expediente clínico para evitar su pérdida.", opciones: ["Verdadero", "Falso"], respuestaCorrecta: "Verdadero", tipo: "fv" },
+            { pregunta: "¿Qué vía de administración NO es considerada parenteral?", opciones: ["Intravenosa", "Subcutánea", "Sublingual", "Intramuscular"], respuestaCorrecta: "Sublingual", tipo: "multiple" },
+            { pregunta: "Al colocar electrodos para un EKG, V4 se ubica en el 4º espacio intercostal.", opciones: ["Verdadero", "Falso"], respuestaCorrecta: "Falso", tipo: "fv" },
+            { pregunta: "El objetivo de una paracentesis es extraer líquido de:", opciones: ["La cavidad pleural", "El espacio pericárdico", "La cavidad peritoneal (abdomen)", "El espacio subaracnoideo"], respuestaCorrecta: "La cavidad peritoneal (abdomen)", tipo: "multiple" },
+            { pregunta: "La alimentación por sonda nasogástrica forma parte del control de ingesta.", opciones: ["Verdadero", "Falso"], respuestaCorrecta: "Verdadero", tipo: "fv" },
+            { pregunta: "¿Qué significa la sigla 'HTA'?", opciones: ["Hemorragia Torácica Aguda", "Hipertermia Aguda", "Hipertensión Arterial", "Hipotensión Aguda"], respuestaCorrecta: "Hipertensión Arterial", tipo: "multiple" },
+            { pregunta: "Un paciente en decúbito prono está acostado sobre su espalda.", opciones: ["Verdadero", "Falso"], respuestaCorrecta: "Falso", tipo: "fv" },
+            { pregunta: "¿Qué indica el principio de 'Uso de Barreras' en bioseguridad?", opciones: ["Poner barreras físicas en la cama del paciente.", "Usar equipo como guantes y mascarillas.", "Cerrar las puertas de las habitaciones de aislamiento.", "Poner distancia entre pacientes."], respuestaCorrecta: "Usar equipo como guantes y mascarillas.", tipo: "multiple" },
+            { pregunta: "El electrodo V2 de un EKG se coloca en el borde esternal derecho.", opciones: ["Verdadero", "Falso"], respuestaCorrecta: "Falso", tipo: "fv" },
+            { pregunta: "¿Cuál es el primer paso en la actuación de enfermería ante un paro cardiorrespiratorio?", opciones: ["Administrar medicamentos", "Iniciar compresiones", "Emitir la alerta de paro", "Canalizar una vía intravenosa"], respuestaCorrecta: "Emitir la alerta de paro", tipo: "multiple" },
+            { pregunta: "La oxigenoterapia tiene como meta disminuir el trabajo del miocardio.", opciones: ["Verdadero", "Falso"], respuestaCorrecta: "Verdadero", tipo: "fv" },
+            { pregunta: "¿Qué se debe verificar en el paciente antes de una transfusión para evitar errores?", opciones: ["Su número de cama", "Su nombre completo, preguntándole directamente", "El nombre de su familiar", "Su diagnóstico"], respuestaCorrecta: "Su nombre completo, preguntándole directamente", tipo: "multiple" },
+            { pregunta: "La sigla 'P.O.' en un horario de medicamentos significa 'Para Operación'.", opciones: ["Verdadero", "Falso"], respuestaCorrecta: "Falso", tipo: "fv" },
+            { pregunta: "¿Qué tipo de cánula de traqueotomía permite la fonación (hablar)?", opciones: ["Estándar", "Pediátrica", "Sin balón", "Fenestrada"], respuestaCorrecta: "Fenestrada", tipo: "multiple" },
+            { pregunta: "El término 'Apnea' se refiere a una respiración anormalmente rápida.", opciones: ["Verdadero", "Falso"], respuestaCorrecta: "Falso", tipo: "fv" },
+            { pregunta: "¿Cuál es el objetivo principal del trato digno al paciente?", opciones: ["Cumplir con un requisito administrativo", "Evitar quejas legales únicamente", "Respetar al paciente como persona en toda su individualidad", "Agilizar los procedimientos médicos"], respuestaCorrecta: "Respetar al paciente como persona en toda su individualidad", tipo: "multiple" }
+        ];
+
+        // Identificar los elementos de la página
+        const startContainer = document.getElementById('start-container');
+        const quizContainer = document.getElementById('quiz-container');
+        const resultsContainer = document.getElementById('results-container');
+        const startButton = document.getElementById('start-button');
+        const questionText = document.getElementById('question-text');
+        const answerOptions = document.getElementById('answer-options');
+        const nextButton = document.getElementById('next-button');
+        const questionCounter = document.getElementById('question-counter');
+        const feedback = document.getElementById('feedback');
+        const scoreText = document.getElementById('score-text');
+        const resultMessage = document.getElementById('result-message');
+        const certificateButton = document.getElementById('certificate-button');
+        const nombreInput = document.getElementById('nombre');
+        const fechaInput = document.getElementById('fecha');
+
+        let preguntasAleatorias = [];
+        let indicePreguntaActual = 0;
+        let puntaje = 0;
+        let nombreUsuario = '';
+        let fechaExamen = '';
+        
+        // Función para barajar las preguntas
+        function barajarPreguntas() {
+            preguntasAleatorias = [...bancoDePreguntas].sort(() => Math.random() - 0.5);
+        }
+
+        // Función para mostrar la siguiente pregunta
+        function mostrarPregunta() {
+            feedback.textContent = '';
+            nextButton.style.display = 'none';
+            const preguntaActual = preguntasAleatorias[indicePreguntaActual];
+            questionText.textContent = preguntaActual.pregunta;
+            questionCounter.textContent = `Pregunta ${indicePreguntaActual + 1} de ${bancoDePreguntas.length}`;
+            
+            answerOptions.innerHTML = '';
+            preguntaActual.opciones.forEach(opcion => {
+                const li = document.createElement('li');
+                const button = document.createElement('button');
+                button.textContent = opcion;
+                button.addEventListener('click', () => seleccionarRespuesta(button, opcion, preguntaActual.respuestaCorrecta));
+                li.appendChild(button);
+                answerOptions.appendChild(li);
+            });
+        }
+
+        // Función para cuando se selecciona una respuesta
+        function seleccionarRespuesta(button, opcionSeleccionada, respuestaCorrecta) {
+            const buttons = answerOptions.querySelectorAll('button');
+            buttons.forEach(btn => btn.disabled = true); // Deshabilitar todos los botones
+
+            if (opcionSeleccionada === respuestaCorrecta) {
+                button.classList.add('correct');
+                feedback.textContent = '¡Correcto!';
+                feedback.style.color = 'green';
+                puntaje += 2;
+            } else {
+                button.classList.add('incorrect');
+                feedback.textContent = `Incorrecto. La respuesta correcta es: ${respuestaCorrecta}`;
+                feedback.style.color = 'red';
+            }
+            nextButton.style.display = 'block';
+        }
+        
+        // Función para mostrar los resultados finales
+        function mostrarResultados() {
+            quizContainer.style.display = 'none';
+            resultsContainer.style.display = 'block';
+            scoreText.textContent = `Tu punteo final es: ${puntaje} de 100.`;
+
+            if (puntaje >= 80) {
+                resultMessage.textContent = '¡Felicidades! Has aprobado la evaluación.';
+                resultMessage.style.color = 'green';
+                certificateButton.style.display = 'block';
+            } else {
+                resultMessage.textContent = 'No has alcanzado el punteo mínimo. ¡Sigue estudiando y vuelve a intentarlo!';
+                resultMessage.style.color = 'red';
+            }
+        }
+
+        // Event listener para el botón "Comenzar"
+        startButton.addEventListener('click', () => {
+            nombreUsuario = nombreInput.value;
+            fechaExamen = fechaInput.value;
+            if (!nombreUsuario || !fechaExamen) {
+                alert('Por favor, ingrese su nombre y la fecha para continuar.');
+                return;
+            }
+            startContainer.style.display = 'none';
+            quizContainer.style.display = 'block';
+            barajarPreguntas();
+            mostrarPregunta();
+        });
+
+        // Event listener para el botón "Siguiente"
+        nextButton.addEventListener('click', () => {
+            indicePreguntaActual++;
+            if (indicePreguntaActual < bancoDePreguntas.length) {
+                mostrarPregunta();
+            } else {
+                mostrarResultados();
+            }
+        });
+
+        // Event listener para el botón del certificado
+        certificateButton.addEventListener('click', () => {
+            // Guardamos los datos para la página del diploma
+            sessionStorage.setItem('nombreDiploma', nombreUsuario);
+            sessionStorage.setItem('fechaDiploma', fechaExamen);
+            sessionStorage.setItem('punteoDiploma', puntaje);
+            
+            // Abrimos el diploma en una nueva pestaña
+            window.open('diploma.html', '_blank');
+        });
+
+    </script>
+</body>
+</html>

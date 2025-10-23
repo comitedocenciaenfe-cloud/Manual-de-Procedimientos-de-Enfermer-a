@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Constancia de Aprobación</title>
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+    <style>
+        body {
+            background-color: #e0e0e0;
+            font-family: 'Times New Roman', Times, serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px 0;
+        }
+        .diploma-container {
+            width: 800px;
+            height: 600px;
+            background-color: white; /* Color de respaldo si la imagen no carga */
+            border: 10px solid #004D40;
+            padding: 40px;
+            box-sizing: border-box;
+            text-align: center;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            
+            /* --- Aquí se controla la imagen de fondo --- */
+            background-image: url('fondo_diploma.png');
+            background-size: cover; /* Hace que la imagen cubra todo el espacio */
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        .diploma-header {
+            margin-bottom: 20px;
+        }
+        .diploma-header h2, .diploma-header h3, .diploma-header h4 {
+            margin: 5px 0;
+            color: #333;
+        }
+        .diploma-header h2 { font-size: 1.4em; }
+        .diploma-header h3 { font-size: 1.2em; }
+        .diploma-header h4 { font-size: 1.1em; font-weight: normal; }
+        
+        p {
+            font-size: 1.2em;
+            margin: 10px 0;
+        }
+        .nombre-persona {
+            font-size: 2.2em;
+            font-style: italic;
+            font-family: 'Georgia', serif;
+            color: #00796B;
+            border-bottom: 2px solid #333;
+            display: inline-block;
+            padding-bottom: 5px;
+            margin: 15px 0;
+        }
+        .verification-codes {
+            position: absolute;
+            bottom: 40px;
+            left: 40px;
+            right: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+        .qr-code { text-align: center; }
+        .barcode { text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div class="diploma-container">
+        <div class="diploma-header">
+            <h2>Ministerio de Salud y Asistencia Social de Guatemala</h2>
+            <h3>Hospital de San Benito</h3>
+            <h4>Subdirección de Enfermería</h4>
+        </div>
+
+        <p>El Comité de Docencia en enfermería extiende la presente constancia a:</p>
+        
+        <p id="nombre-persona" class="nombre-persona">[Nombre del Participante]</p>
+
+        <p>Por haber completado y aprobado la evaluación de conocimientos del</p>
+        <p><strong>Manual de Procedimientos Básicos de Enfermería</strong>, con una duración de <strong>10 horas</strong>.</p>
+        <p>Punteo obtenido: <strong id="punteo-final">[Punteo]</strong>, en la fecha <strong id="fecha-constancia">[Fecha]</strong>.</p>
+        
+        <div class="verification-codes">
+            <div class="barcode">
+                <svg id="barcode"></svg>
+            </div>
+            <div class="qr-code">
+                <div id="qrcode"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            const nombre = sessionStorage.getItem('nombreDiploma');
+            const fecha = sessionStorage.getItem('fechaDiploma');
+            const punteo = sessionStorage.getItem('punteoDiploma');
+
+            if (nombre) {
+                document.getElementById('nombre-persona').textContent = nombre;
+                JsBarcode("#barcode", nombre, {
+                    format: "CODE128", lineColor: "#000",
+                    width: 2, height: 40, displayValue: false
+                });
+                new QRCode(document.getElementById("qrcode"), {
+                    text: nombre, width: 80, height: 80
+                });
+            }
+            if (fecha) {
+                document.getElementById('fecha-constancia').textContent = fecha;
+            }
+            if (punteo) {
+                document.getElementById('punteo-final').textContent = punteo + " puntos";
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cálculo de Soluciones - Manual de Enfermería</title>
+    <style>
+        /* Mismos estilos para consistencia visual */
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; margin: 0; background-color: #f0f4f8; color: #333; }
+        header { background-color: #00796B; color: #ffffff; padding: 25px; text-align: center; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        main { background-color: #ffffff; padding: 20px 30px; margin: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        h1 { margin: 0; font-size: 2.2em; }
+        h2 { color: #004D40; border-bottom: 2px solid #B2DFDB; padding-bottom: 10px; margin-top: 30px; }
+        h3 { color: #00695C; margin-top: 25px; }
+        p, li { font-size: 1.1em; }
+        .formula-box {
+            background-color: #e0f2f1;
+            border-left: 5px solid #00796B;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1.2em;
+            overflow-x: auto; /* Para manejar fórmulas largas en pantallas pequeñas */
+        }
+        .back-link { display: inline-block; margin-top: 30px; padding: 10px 20px; background-color: #00796B; color: #ffffff; text-decoration: none; border-radius: 5px; transition: background-color 0.3s; }
+        .back-link:hover { background-color: #004D40; }
+        footer { text-align: center; margin-top: 30px; padding-bottom: 20px; font-size: 0.9em; color: #555; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Cálculo de Velocidad de Soluciones</h1>
+    </header>
+
+    <main>
+        <h2>Fórmulas para Gotas por Minuto</h2>
+        <p>Existen varias formas de calcular las gotas por minuto. Una de las más comunes es:</p>
+        <div class="formula-box">
+            (Volumen total en ml) / (Tiempo en horas) / (Constante C)<br> = Gotas por Minuto
+        </div>
+        
+        <h2>¿Qué es la Constante (C)?</h2>
+        <p>La constante es un número que simplifica el cálculo y depende del set de infusión (venoset) que se esté utilizando. Se calcula dividiendo 60 (minutos en una hora) entre el número de gotas por ml del set.</p>
+        <ul>
+            <li>Set de 10 gotas/ml -> Constante = <strong>6</strong></li>
+            <li>Set de 15 gotas/ml -> Constante = <strong>4</strong></li>
+            <li>Set de 20 gotas/ml -> Constante = <strong>3</strong> (el más común para macrogoteo)</li>
+            <li>Set de 60 gotas/ml -> Constante = <strong>1</strong> (microgoteo)</li>
+        </ul>
+
+        <h2>Ejemplo Práctico</h2>
+        <p><strong>Orden:</strong> Administrar 1000 ml de solución mixta para 12 horas. (Usando un set de 20 gotas/ml, C=3).</p>
+        <div class="formula-box">
+            <p><strong>1. Calcular ml por Hora:</strong><br>1000 ml / 12 horas = 83.33 ml/hr</p>
+            <p><strong>2. Calcular Gotas por Minuto:</strong><br>83.33 ml/hr / 3 (Constante) = 27.77 gotas/minuto<br><em>(Se aproxima a 28 gotas por minuto)</em></p>
+            <p><strong>3. Calcular Microgotas por Minuto:</strong><br>El valor de ml/hr es igual a las microgotas/minuto.<br><strong>Respuesta:</strong> 83.3 microgotas/minuto</p>
+        </div>
+        
+        <h2>Cálculo Inverso: De Microgotas a ml/hr</h2>
+        <p>Si la orden es administrar a una velocidad de microgotas por minuto, el cálculo es directo:</p>
+        <div class="formula-box">
+             <p><strong>Orden:</strong> Administrar 28 microgotas por minuto.</p>
+             <p><strong>Respuesta:</strong> Se administran 28 ml por hora.</p>
+             <p><em>(Recordatorio: 1 microgota/minuto = 1 ml/hora)</em></p>
+        </div>
+
+        <a href="capitulo3.html" class="back-link">↩️ Volver al Menú del Capítulo III</a>
+    </main>
+
+    <footer>
+        <p>Hospital de San Benito | 4ra. Edición - Octubre, 2024</p>
+    </footer>
+
+</body>
+</html>
